@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Food Memory — personal dish notes",
+  "version": "0.1.9",
+  "description": "Remember dishes you liked or want to avoid while browsing Swiggy restaurant menus.",
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html", "default_title": "Food Memory" },
+  "content_scripts": [{
+    "matches": ["https://www.swiggy.com/*"],
+    "js": ["core.js", "adapter.js", "content.js"],
+    "run_at": "document_idle"
+  }]
+}
