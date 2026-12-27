@@ -1,1 +1,14 @@
 *{box-sizing:border-box}body{width:370px;margin:0;background:#fffef8;color:#263e31;font:14px/1.5 system-ui,sans-serif}header{padding:24px;background:#e8f0e5}header span{font-size:10px;letter-spacing:2px;font-weight:700}h1{font-size:29px;margin:5px 0}p{margin:8px 0 15px}main{padding:20px}label{display:block;font-weight:600;margin-bottom:7px}input{width:100%;padding:10px;border:1px solid #b3c4b4;border-radius:8px;font:inherit}article{padding:13px 0;border-top:1px solid #dde5d9}h2{font-size:15px;margin:0}small,.foot{font-size:12px;color:#627365}a{color:#275f42}button{font:inherit;border:1px solid #b4c7b9;border-radius:8px;background:#edf4e9;color:#254b33;padding:7px 10px;cursor:pointer}.avoid{color:#9b432b}.again{color:#25603a}#entries{max-height:340px;overflow:auto;margin-bottom:14px}.foot{margin-top:14px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #467e54;outline-offset:2px}
+html{scrollbar-width:none}header{margin:8px;border-radius:16px}#entries{max-height:220px}#entries::-webkit-scrollbar{width:6px}#entries::-webkit-scrollbar-thumb{background:#b4c7b9;border-radius:6px}
+/* Short top and bottom give the saved dishes the room; Chrome popups stop at 600px. */
+header{padding:14px 18px}header span{display:none}h1{font-size:20px;margin:0}header p{margin:2px 0 0;font-size:12px}
+main{padding:10px 20px 14px}main>p:first-child{font-size:13px}main:has(article)>p:first-child{display:none}
+#status{margin:12px 0 4px;font-size:12px;color:#627365}
+#entries{max-height:268px;margin-bottom:14px}
+article{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:4px;padding:14px 12px 14px 0}
+article h2,article a,article p{grid-column:1/-1;margin:0}
+article button{border-color:transparent;background:transparent;padding:2px 6px;font-size:12px;color:#933f2b}
+main>button{width:calc(50% - 5px);margin-right:6px;padding:9px 0}main>button+input+button,#import{margin-right:0}
+#result{margin:8px 0 0;font-size:12px}#result:empty{display:none}
+.foot{margin:12px 0 0;font-size:11px}
+header .notice{margin-top:6px;font-size:11px;color:#627365}
