@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { restaurant, key, parseBackup } = require('../extension/core.js');
+const { restaurant, key, parseBackup, suggest } = require('../extension/core.js');
 test('actual restaurant search URL resolves to the same restaurant and canonical menu URL', () => {
   const menu = 'https://www.swiggy.com/city/bangalore/up-wala-marathalli-brookefield-rest700771';
   const search = menu + '/search?hideHeader=false&query=cha';
@@ -38,4 +38,13 @@ test('duplicate entries in a backup keep the newest', () => {
 test('invalid or unsafe backups are rejected whole', () => {
   for (const bad of [{ url: 'javascript:alert(1)' }, { restaurantId: '456' }, { preference: 'x' }, { dish: ' ' }, { note: 'a'.repeat(501) }, { updatedAt: 'soon' }]) assert.throws(() => parseBackup(backup(memory, { ...memory, ...bad })));
   for (const text of ['not json', '{}', JSON.stringify({ version: 2, memories: [] }), backup(null)]) assert.throws(() => parseBackup(text));
+});
+test('dish suggestions tolerate typos without matching unrelated dishes', () => {
+  const names = ['Butter Noodles', 'Paneer Noodles', 'Veg Fried Rice', 'Paneer Tikka'];
+  assert.deepEqual(suggest('nudles', names), ['Butter Noodles', 'Paneer Noodles']);
+  assert.deepEqual(suggest('panner tika', names), ['Paneer Tikka']);
+  assert.deepEqual(suggest('buter', names), ['Butter Noodles']);
+  assert.deepEqual(suggest('frid rise', names), ['Veg Fried Rice']);
+  assert.deepEqual(suggest('pizza', names), []);
+  assert.deepEqual(suggest('', names), names);
 });

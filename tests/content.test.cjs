@@ -23,7 +23,10 @@ async function start(url, options = {}) {
     setTimeout: callback => { timers.push(callback); return timers.length; },
     clearTimeout() {}, setInterval: callback => { interval = callback; },
     chrome: { storage: {
-      local: { get: () => options.storageFailure ? Promise.reject(new Error('storage')) : Promise.resolve({}) },
+      local: {
+        get: () => options.storageFailure ? Promise.reject(new Error('storage')) : Promise.resolve({ ...options.stored }),
+        set: async data => { Object.assign(options.stored ||= {}, data); }
+      },
       onChanged: { addListener() {} }
     } }
   });
@@ -51,14 +54,14 @@ test('panel stays visible on main search and checkout without guessing a restaur
     const panel = document.querySelector('food-memory-ui');
     assert.ok(panel?.isConnected);
     assert.match(panel.shadowRoot.textContent || panel.shadowRoot.innerHTML, /Open a restaurant menu/);
-    assert.equal(panel.shadowRoot.querySelector('button').disabled, true);
+    assert.equal(panel.shadowRoot.querySelector('button').hidden, true);
   }
 });
 test('adapter exception cannot hide the panel or prevent manual saving', async () => {
   const { document } = await start('https://www.swiggy.com/city/bangalore/test-rest123', { adapterFailure: true });
   const panel = document.querySelector('food-memory-ui');
   assert.ok(panel?.isConnected);
-  assert.equal(panel.shadowRoot.querySelector('button').disabled, false);
+  assert.equal(panel.shadowRoot.querySelector('button').hidden, false);
   assert.match(panel.shadowRoot.innerHTML, /Automatic detection unavailable/);
 });
 test('panel recovers if the site removes it and remains visible after navigation', async () => {
@@ -150,4 +153,37 @@ test('switching from supplied main-menu h3 to search div keeps an inline button'
   const ui = app.document.querySelector('main food-memory-ui');
   assert.ok(ui);
   assert.match(ui.shadowRoot.querySelector('button').textContent, /Remember this dish/);
+});
+test('manual editor suggests the dishes on this menu', async () => {
+  const app = await start('https://www.swiggy.com/city/bangalore/test-rest123', {
+    markup: ['Paneer Noodles', 'Butter Noodles'].map(dish => `<article><h3>${dish}</h3><span>₹235</span><button>Add</button></article>`).join('')
+  });
+  const dock = [...app.document.body.children].find(el => el.tagName.toLowerCase() === 'food-memory-ui');
+  dock.shadowRoot.querySelector('button').click();
+  const dialog = [...app.document.querySelectorAll('food-memory-ui')].map(el => el.shadowRoot.querySelector('dialog')).find(Boolean);
+  const field = dialog.querySelector('#dish');
+  const offered = () => [...dialog.querySelectorAll('[role="option"]')].map(option => option.textContent);
+  const press = key => { const event = new app.document.defaultView.Event('keydown', { cancelable: true }); event.key = key; field.dispatchEvent(event); };
+  field.value = 'nudles';
+  field.dispatchEvent(new app.document.defaultView.Event('input'));
+  assert.deepEqual(offered(), ['Paneer Noodles', 'Butter Noodles']);
+  press('ArrowDown'); press('ArrowDown'); press('Enter');
+  assert.equal(field.value, 'Butter Noodles');
+  assert.equal(dialog.querySelector('#dishes').hidden, true);
+});
+test('panel can be minimised and stays minimised on the next page load', async () => {
+  const stored = {};
+  const parts = app => {
+    const shadow = app.document.querySelector('food-memory-ui').shadowRoot;
+    return { box: shadow.querySelector('div.dock'), minimise: shadow.querySelector('[title="Minimise"]'), restore: shadow.querySelector('button.dock') };
+  };
+  const first = parts(await start('https://www.swiggy.com/city/bangalore/test-rest123', { stored }));
+  first.minimise.click();
+  assert.equal(first.box.hidden, true);
+  assert.equal(first.restore.hidden, false);
+  const next = parts(await start('https://www.swiggy.com/city/bangalore/test-rest123', { stored }));
+  assert.equal(next.box.hidden, true);
+  next.restore.click();
+  assert.equal(next.box.hidden, false);
+  assert.equal(next.restore.hidden, true);
 });

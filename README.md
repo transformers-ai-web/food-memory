@@ -20,10 +20,11 @@ Keep the extracted folder. No Node.js, build step, or paid account is needed to 
 
 ## Use it
 
-- Click **Remember this dish**, confirm the name, and save a preference and optional reason.
+- Click **Remember this dish**, confirm the name (the field suggests this restaurant's dishes as you type), and save a preference and optional reason.
 - Click an existing note to edit or delete it.
 - Search within a restaurant to see notes on recognised search-result dishes.
 - Use **Your notes here** in the bottom-right panel to see this restaurant's memories.
+- Press **–** on that panel to shrink it to a small button, and click the button to bring it back.
 - Open the extension toolbar popup to search all memories **Export memories** as JSON, or **Import memories** from an export. Import never deletes notes and keeps whichever copy of a note is newer.
 
 Adding food to the cart does not open the editor. If a dish button is missing, select its exact name and use **Remember a dish** in the bottom-right panel. Automatic inline recall still depends on recognising the dish layout.
