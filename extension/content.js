@@ -14,7 +14,7 @@
   const dock = host();
   dock.el.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483646';
   const box = node('div'); box.className = 'dock';
-  box.append(node('small', 'Food Memory · 0.1.9'));
+  box.append(node('small', 'Food Memory · 0.2.0'));
   const add = node('button', '＋ Remember a dish');
   const status = node('small');
   const memories = node('details');

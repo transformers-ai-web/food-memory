@@ -8,7 +8,7 @@ Click **Remember this dish** beneath a recognised dish on a restaurant menu or r
 
 ## Download and install
 
-Open [GitHub Releases](https://github.com/transformers-ai-web/food-memory/releases) and download the attached **food-memory-0.1.9.zip**. Choose this attachment rather than GitHub's automatic **Source code** ZIP.
+Open [GitHub Releases](https://github.com/transformers-ai-web/food-memory/releases) and download the attached **food-memory-0.2.0.zip**. Choose this attachment rather than GitHub's automatic **Source code** ZIP.
 
 1. Extract the ZIP into a permanent folder, such as `Documents/FoodMemory`.
 2. Open `chrome://extensions` (or `edge://extensions`).
@@ -24,7 +24,7 @@ Keep the extracted folder. No Node.js, build step, or paid account is needed to 
 - Click an existing note to edit or delete it.
 - Search within a restaurant to see notes on recognised search-result dishes.
 - Use **Your notes here** in the bottom-right panel to see this restaurant's memories.
-- Open the extension toolbar popup to search all memories or **Export memories** as JSON.
+- Open the extension toolbar popup to search all memories **Export memories** as JSON, or **Import memories** from an export. Import never deletes notes and keeps whichever copy of a note is newer.
 
 Adding food to the cart does not open the editor. If a dish button is missing, select its exact name and use **Remember a dish** in the bottom-right panel. Automatic inline recall still depends on recognising the dish layout.
 
@@ -35,7 +35,8 @@ Notes have no expiry. Closing the browser or restarting the computer does not er
 - Switching Swiggy accounts in the same profile shares the same notes.
 - Different profiles/devices have separate notes; there is no sync.
 - Uninstalling the extension or deleting its browser profile/data removes notes.
-- Export downloads a readable JSON backup. **Import is not supported yet.**
+- Export downloads a readable JSON backup, and Import restores it.
+- To move to another installation (for example from unpacked to a store copy), export from the old one, import into the new one, check the notes, then remove the old one. Running both at once shows duplicate buttons.
 
 The release ZIP contains code, not anyone's saved notes. Read [Privacy](PRIVACY.md).
 

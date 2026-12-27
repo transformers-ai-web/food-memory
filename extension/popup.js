@@ -23,5 +23,20 @@ document.querySelector('#export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, memories: entries.map(([, value]) => value) }, null, 2)], { type: 'application/json' }));
   const link = document.createElement('a'); link.href = url; link.download = 'food-memory.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+const file = document.querySelector('#file'), result = document.querySelector('#result');
+document.querySelector('#import').onclick = () => file.click();
+file.onchange = async () => {
+  const chosen = file.files[0];
+  if (!chosen) return;
+  try {
+    const incoming = FoodMemory.parseBackup(await chosen.text());
+    const current = await chrome.storage.local.get(Object.keys(incoming));
+    // Never replace a note with an older or equally old copy.
+    const newer = Object.fromEntries(Object.entries(incoming).filter(([key, value]) => !current[key] || current[key].updatedAt < value.updatedAt));
+    await chrome.storage.local.set(newer);
+    result.textContent = `Imported ${Object.keys(newer).length}, skipped ${Object.keys(incoming).length - Object.keys(newer).length} already up to date.`;
+  } catch { result.textContent = 'Could not import. Choose an unedited Food Memory export file.'; }
+  finally { file.value = ''; }
+};
 chrome.storage.onChanged.addListener(load);
 load();

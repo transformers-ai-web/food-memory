@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Import memories from an export file.
+- Extension icons.
+
 ## 0.1.9
 
 Initial GitHub sharing candidate.

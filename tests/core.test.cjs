@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { restaurant, key } = require('../extension/core.js');
+const { restaurant, key, parseBackup } = require('../extension/core.js');
 test('actual restaurant search URL resolves to the same restaurant and canonical menu URL', () => {
   const menu = 'https://www.swiggy.com/city/bangalore/up-wala-marathalli-brookefield-rest700771';
   const search = menu + '/search?hideHeader=false&query=cha';
@@ -25,4 +25,17 @@ test('formatting differences match but variants and similar dishes do not', () =
   assert.notEqual(key('123', 'Paneer Biryani'), key('123', 'Paneer Biryani (Large)'));
   assert.notEqual(key('123', 'Chicken Biryani'), key('123', 'Chicken Dum Biryani'));
   assert.throws(() => key('123', ' '));
+});
+const memory = { restaurantId: '123', restaurant: 'example', url: 'https://www.swiggy.com/city/x/example-rest123', dish: 'Paneer Biryani', preference: 'avoid', note: 'too oily', updatedAt: '2026-01-02T00:00:00.000Z' };
+const backup = (...memories) => JSON.stringify({ version: 1, memories });
+test('an export reads back under the same storage key', () => {
+  assert.deepEqual(parseBackup(backup(memory)), { [key('123', 'Paneer Biryani')]: memory });
+});
+test('duplicate entries in a backup keep the newest', () => {
+  const newer = { ...memory, note: 'better now', updatedAt: '2026-02-01T00:00:00.000Z' };
+  for (const list of [[memory, newer], [newer, memory]]) assert.equal(Object.values(parseBackup(backup(...list)))[0].note, 'better now');
+});
+test('invalid or unsafe backups are rejected whole', () => {
+  for (const bad of [{ url: 'javascript:alert(1)' }, { restaurantId: '456' }, { preference: 'x' }, { dish: ' ' }, { note: 'a'.repeat(501) }, { updatedAt: 'soon' }]) assert.throws(() => parseBackup(backup(memory, { ...memory, ...bad })));
+  for (const text of ['not json', '{}', JSON.stringify({ version: 2, memories: [] }), backup(null)]) assert.throws(() => parseBackup(text));
 });

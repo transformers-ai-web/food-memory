@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'extension/manifest.json'), 'utf8'));
 if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error('Expected a three-part version');
 const files = ['manifest.json', 'core.js', 'adapter.js', 'content.js', 'popup.html', 'popup.js', 'popup.css'];
+const icons = Object.values({ ...manifest.icons, ...manifest.action.default_icon });
+files.push(...new Set(icons));
 for (const script of manifest.content_scripts.flatMap(item => item.js)) {
   if (!files.includes(script)) throw new Error(`Missing packaged script: ${script}`);
 }
@@ -15,7 +17,7 @@ if (!content.includes(`Food Memory · ${manifest.version}`)) throw new Error('Vi
 for (const file of files.filter(file => file.endsWith('.js'))) execFileSync(process.execPath, ['--check', path.join(root, 'extension', file)]);
 const entries = files.map(name => ({ name, data: fs.readFileSync(path.join(root, 'extension', name)) }));
 for (const name of ['PRIVACY.md', 'LICENSE']) entries.push({ name, data: fs.readFileSync(path.join(root, name)) });
-entries.push({ name: 'INSTALL.txt', data: Buffer.from(`Food Memory ${manifest.version}\n\n1. Extract to a permanent folder.\n2. Open chrome://extensions (or edge://extensions).\n3. Enable Developer mode.\n4. Load unpacked: select the folder containing manifest.json.\n5. Refresh Swiggy and click Remember this dish.\n\nUpdates: replace files in the SAME installed folder and click Reload.\nDo not uninstall: uninstalling deletes saved notes. GitHub updates are manual.\nNotes belong to the browser profile, not the Swiggy account.\nExport is available in the toolbar popup; import is not supported.\nRead PRIVACY.md for details.\n`) });
+entries.push({ name: 'INSTALL.txt', data: Buffer.from(`Food Memory ${manifest.version}\n\n1. Extract to a permanent folder.\n2. Open chrome://extensions (or edge://extensions).\n3. Enable Developer mode.\n4. Load unpacked: select the folder containing manifest.json.\n5. Refresh Swiggy and click Remember this dish.\n\nUpdates: replace files in the SAME installed folder and click Reload.\nDo not uninstall: uninstalling deletes saved notes. GitHub updates are manual.\nNotes belong to the browser profile, not the Swiggy account.\nExport and import are available in the toolbar popup.\nRead PRIVACY.md for details.\n`) });
 // ZIP STORE format, using no dependencies. Fixed timestamps make builds reproducible.
 function crc32(data) {
   let crc = 0xffffffff;
